@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="grid">
+  <div class="card">
+    <h2>Report a waste issue</h2>
+    <form id="reportForm" novalidate>
+      <label>Location
+        <input type="text" name="location" maxlength="120" placeholder="e.g. Velachery Main Road" required>
+      </label>
+      <div class="row">
+        <label>Waste type
+          <select name="waste_type" required>
+            <option value="">Select</option>
+            {% for t in waste_types %}<option>{{ t }}</option>{% endfor %}
+          </select>
+        </label>
+        <label>Priority
+          <select name="priority">
+            {% for p in priorities %}<option {{ 'selected' if p == 'Medium' }}>{{ p }}</option>{% endfor %}
+          </select>
+        </label>
+      </div>
+      <label>Description
+        <textarea name="description" rows="3" maxlength="500" placeholder="What did you see?"></textarea>
+      </label>
+      <button type="submit" class="btn">Submit report</button>
+      <p id="formMessage" class="message" aria-live="polite"></p>
+    </form>
+  </div>
+
+  <div class="card wide">
+    <div class="card-head">
+      <h2>All reports</h2>
+      <div class="filters">
+        <select id="filterStatus" aria-label="Filter by status">
+          <option value="">All statuses</option>
+          {% for s in statuses %}<option>{{ s }}</option>{% endfor %}
+        </select>
+        <select id="filterType" aria-label="Filter by waste type">
+          <option value="">All types</option>
+          {% for t in waste_types %}<option>{{ t }}</option>{% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Location</th><th>Type</th><th>Priority</th><th>Status</th><th>Reported</th><th></th></tr>
+        </thead>
+        <tbody id="reportRows"></tbody>
+      </table>
+    </div>
+    <p id="emptyState" class="muted" hidden>No reports match these filters.</p>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>const STATUSES = {{ statuses | tojson }};</script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% endblock %}
